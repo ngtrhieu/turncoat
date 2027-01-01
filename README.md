@@ -14,7 +14,7 @@ A roguelike deckbuilder where every card has two ends: theirs and yours.
 - **Whoever you cut defects.** They're on the next floor with a grudge, and on floor 9 everyone you ever cut comes back at once, with the King.
 - **The line across the screen is your health.** Red all the way down ends the run. You start the next one from scratch.
 
-29 animals with two ends each, 12 laws, 10 kinds of room, three royals, endless floors after the King, and a daily court that is the same for everyone.
+29 animals with two ends each, 12 laws, 10 kinds of room, three royals, endless floors after the King, and a daily run that is the same for everyone.
 
 ## Running it
 

@@ -81,7 +81,7 @@ export const CARDS = {
     red: { s: 3, tag: 'Thief', text: 'After you face it, it turns an ally beside it.' } },
   owl: { name: 'Owl', title: 'Chancellor', house: 'masks', tier: 2,
     blue: { n: 3, icons: [['D'], ['B', 'n']], text: 'Deal one more card into the row. Every ally in the row gains {n}.' },
-    red: { s: 3, tag: 'Counsel', text: 'If you carry it over, every foe dealt next to it gains 1.' } },
+    red: { s: 3, tag: 'Counsel', text: 'If you carry it over, every foe in the next row gains 1.' } },
   parrot: { name: 'Parrot', title: 'Interpreter', house: 'masks', tier: 2,
     blue: { n: 2, icons: [['M']], text: 'Do what your last card did, from here, with {n} added.' },
     red: { s: 1, tag: 'Mimic', text: 'When dealt, becomes as strong as the strongest foe in the row.' } },

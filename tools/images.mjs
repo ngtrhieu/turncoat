@@ -14,7 +14,7 @@ await p.goto('http://localhost:8080/?debug');
 await p.evaluate(async () => {
   const { portrait } = await import('/js/art.js');
   const card = (k, side, n, pill, rot, x, y) => `<div class="card ${side}" style="--w:205px;--turns:${side === 'blue' ? 1 : 0};position:absolute;left:${x}px;top:${y}px;transform:rotate(${rot}deg)"><span class="spin"><span class="end r">${portrait(k, 'red')}<span class="num">${n}</span></span><span class="end b">${portrait(k, 'blue')}</span></span></div>`;
-  document.querySelector('.tide').style.setProperty('--y', 52);
+  document.querySelector('.tide').style.setProperty('--f', .42);
   document.querySelector('#stage').style.cssText = 'max-width:none;padding:0;height:630px';
   document.querySelector('#stage').innerHTML = `<h1 style="position:absolute;left:58px;top:88px;font-size:172px;font-weight:900;margin:0">Turncoat</h1><p style="position:absolute;left:66px;top:378px;font-size:38px;line-height:1.2;width:490px">Every card has two ends. Everyone you cut comes back for you.</p>${card('lion', 'red', 26, '', -8, 650, 250)}${card('fox', 'blue', 12, '', 4, 905, 120)}`;
 });

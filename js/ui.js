@@ -16,6 +16,7 @@ const save = (k, v) => { try { v === null ? localStorage.removeItem('turncoat.' 
 const meta = Object.assign({ runs: 0, best: 0, crowns: 0, taught: false, sound: true, music: true, daily: {} }, load('meta', {}));
 const keepMeta = () => save('meta', meta);
 let run = null, undo = [], sel = -1, busy = false, rush = false, queued = -1;
+const savedRun = () => { const r = load('run', null); return r && r.v === 1 && r.deck?.length === E.DECK && r.phase !== 'dead' ? r : null; };
 const keepRun = () => save('run', run && run.phase !== 'dead' ? { ...run, ev: undefined } : null);
 
 configure({ sound: meta.sound, music: meta.music });
@@ -63,7 +64,7 @@ const head = (k, side, n, extra = '') => `<span class="head ${side === 'blue' ? 
 
 // ---------- the field ----------
 function tide(hp = run ? run.hp : 15, max = run ? run.max : 30) {
-  field.firstElementChild.style.setProperty('--y', hp <= 0 ? 112 : 7 + (1 - hp / max) * 88);
+  field.firstElementChild.style.setProperty('--f', hp <= 0 ? 1.5 : 1 - hp / max);
   setMood(!!run && hp / max < 0.4);
 }
 const jolt = () => { field.classList.remove('jolt'); void field.offsetWidth; field.classList.add('jolt'); };
@@ -74,8 +75,8 @@ const SHIELD = icon('M10 1L18 4V10C18 15 14 18 10 19.5C6 18 2 15 2 10V4Z');
 
 // ---------- title ----------
 function title() {
-  run = null; busy = false; undo = []; tide(15, 30);
-  const saved = load('run', null), t = today(), d = meta.daily[t];
+  run = null; busy = false; undo = []; tide(17.5, 30);
+  const saved = savedRun(), t = today(), d = meta.daily[t];
   stage.className = '';
   stage.innerHTML = `<div class="between title scroller">
     <h1>Turncoat</h1>
@@ -83,7 +84,7 @@ function title() {
     <p>Every card has two ends: theirs and yours. Everyone you cut comes back for you.</p>
     <nav>
       ${saved ? `<button class="btn" id="go-on">Continue on floor ${saved.floor}</button><button class="btn alt" id="new">New run</button>` : '<button class="btn" id="new">Play</button>'}
-      <button class="btn alt" id="daily">Today's court${d ? `, best floor ${d}` : ''}</button>
+      <button class="btn alt" id="daily">Daily run${d ? `, best floor ${d}` : ''}</button>
     </nav>
     <div class="acts"><button class="chip" id="help">How to play</button><button class="chip" id="court">The court</button><button class="chip" id="opts">Settings</button></div>
     ${meta.best ? `<p>Deepest floor cleared: ${meta.best}${meta.crowns ? `. Crowns taken: ${meta.crowns}` : ''}.</p>` : ''}
@@ -107,7 +108,7 @@ function start({ daily }) {
     run = E.newRun(daily ? E.hashSeed('turncoat ' + daily) : (Math.random() * 2 ** 32) | 0, { daily, tut: !daily && !meta.taught });
     undo = []; sfx('law'); keepRun(); show();
   };
-  const saved = load('run', null);
+  const saved = savedRun();
   if (saved) ask('Give up your current run?', `You're on floor ${saved.floor}. A new run starts from scratch.`, 'Start fresh', go); else go();
 }
 
@@ -323,7 +324,8 @@ function coach() {
     if (f.rows === 1) {
       if (n === 4) { t = `Red end up is theirs, blue end up is yours. The Hare hits the card on its right. ${verb} it${touch.matches ? ', then tap again to play it' : ''}.`; lure = at('hare', 'blue'); }
       else if (at('crow', 'blue') >= 0) { t = 'Down to 0, so the Crow turned. It fights for you now. Play it: it hits every foe.'; lure = at('crow', 'blue'); }
-      else if (n === 2 && at('stoat', 'red') >= 0) t = 'Play the Stoat and it hits you for what it has left. Play the Hound and the Stoat waits. Your call.';
+      else if (n === 2 && at('stoat', 'blue') >= 0) t = 'That turned the Stoat too. Now choose: play one, and the other waits while three more are dealt around it.';
+      else if (at('stoat', 'red') >= 0) t = 'Play a foe and it hits you for what it has left. When one card is left, it waits, and three more are dealt around it.';
       else t = 'Play the cards in any order. When one is left, it waits, and three more are dealt around it.';
     } else if (f.rows === 2) t = n === 4 ? 'Every card gets played in the end, so what matters is the order, and who you leave waiting.' : 'Undo is free until new cards are dealt.';
     else if (f.rows === 3) t = 'Guard soaks up damage until it runs out. When you can’t stop a foe, guard first.';
@@ -350,9 +352,8 @@ function reward() {
   const r = run.reward;
   if (r.laws) return lawChoice();
   const tut = run.floor === 1 && meta.best <= 1;
-  stage.innerHTML = topBar('Floor cleared', `Floor ${run.floor}`) + `<div class="between scroller">
-    <h1>${r.turned ? `You turned ${r.turned}` : 'You got through'}</h1>
-    <p>${r.offers.length ? (tut ? 'Take one with you. Your deck is always ten cards, so someone has to go, and they won’t take it well.' : 'Recruit one of them, or do one of the other two.') : 'You can only recruit foes you turned, and you turned none this time.'}</p>
+  stage.innerHTML = topBar(r.turned ? `You turned ${r.turned}` : 'You got through', `Floor ${run.floor} cleared`) + `<div class="between scroller">
+    <p>${r.offers.length ? (tut ? 'Take one with you. Your deck is always ten cards, so someone has to go, and they won’t take it well.' : 'Recruit one of them, gild a card, or rest.') : 'You can only recruit foes you turned, and you turned none this time.'}</p>
     ${r.offers.length ? `<div class="cards">${r.offers.map((o, i) => `<div class="pickwrap">${cardHTML(asAlly(o), `data-o="${i}"`)}<b>${CARDS[o.k].name}${o.gild ? '+' : ''}</b>${o.exile ? '<small>Deserter. Take it back?</small>' : ''}</div>`).join('')}</div>` : ''}
     <div id="info" class="idle">${r.offers.length ? 'Pick a card to see both its ends.' : ''}</div>
     <div class="acts" id="acts"><button class="btn alt" id="gild">Gild a card</button><button class="btn alt" id="rest"${run.hp >= run.max ? ' disabled' : ''}>${run.hp >= run.max ? 'Rest (health full)' : `Rest, heal ${Math.min(E.REST, run.max - run.hp)}`}</button></div></div>` + hud();
@@ -391,7 +392,7 @@ function chooseGild() {
   });
 }
 function lawChoice() {
-  stage.innerHTML = topBar('Floor cleared', `Floor ${run.floor}`) + `<div class="between scroller"><h1>Make a law</h1><p>It holds for the rest of the run.</p>${run.reward.laws.map((l) => `<button class="law" data-l="${l}"><b>${LAWS[l].name}</b>${LAWS[l].text}</button>`).join('')}</div>` + hud();
+  stage.innerHTML = topBar('Make a law', `Floor ${run.floor} cleared`) + `<div class="between scroller"><p>You beat ${CARDS[E.bossFor(run.floor)].title}, so you get to change a rule for the rest of the run.</p>${run.reward.laws.map((l) => `<button class="law" data-l="${l}"><b>${LAWS[l].name}</b>${LAWS[l].text}</button>`).join('')}</div>` + hud();
   bindTop();
   $$('[data-l]').forEach((b) => (b.onclick = () => { sfx('law'); E.takeLaw(run, b.dataset.l); keepRun(); show(); }));
 }
@@ -420,7 +421,7 @@ function dead() {
 }
 async function share() {
   const b = run.stats.best, n = Math.max(9, Math.ceil(b / 9) * 9);
-  const t = `Turncoat${run.daily ? `, court of ${niceDate(run.daily)}` : ''}: ${plural(b, 'floor')}${b >= 9 ? ', took the crown' : ''}\n${Array.from({ length: n }, (_, i) => (i < b ? '🟦' : '🟥')).join('')}\nhttps://ngtrhieu.github.io/turncoat/`;
+  const t = `Turncoat${run.daily ? `, daily run of ${niceDate(run.daily)}` : ''}: ${plural(b, 'floor')}${b >= 9 ? ', took the crown' : ''}\n${Array.from({ length: n }, (_, i) => (i < b ? '🟦' : '🟥')).join('')}\nhttps://ngtrhieu.github.io/turncoat/`;
   const btn = $('#share');
   try { await navigator.clipboard.writeText(t); btn.textContent = 'Copied'; } catch { btn.textContent = 'Couldn’t copy'; }
 }
@@ -443,7 +444,7 @@ function courtSheet() {
 }
 function helpSheet() {
   openSheet('How to play', `<p><b>One pile.</b> Your ten cards are shuffled together with the floor’s foes. Four are dealt in a row.</p>
-    <p><b>Red end up is a foe.</b> Play it and it hits you for its strength. <b>Blue end up is yours.</b> Play it and it does what it says. “Next card on the right” skips empty places.</p>
+    <p><b>Red end up is a foe.</b> Play it and it hits you for its strength. <b>Blue end up is yours.</b> Play it and it does what it says. “Next card on the right” skips empty places, and your cards never hurt each other.</p>
     <p><b>Bring a foe to 0 and it turns.</b> The card spins round and is yours for the rest of the floor.</p>
     <p><b>Leave one.</b> When one card is left, it waits where it is and the gaps around it are filled. Every card gets played in the end, so you choose the order.</p>
     <p><b>After each floor</b> do one thing: recruit a foe you turned, gild a card, or rest. Your deck is always ten, so recruiting means cutting someone.</p>
