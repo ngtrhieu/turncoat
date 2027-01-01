@@ -1,0 +1,4 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Contact sheet</title>
+<style>body{margin:12px;background:#ddd;font:12px sans-serif;display:grid;grid-template-columns:repeat(10,1fr);gap:8px}div{border:4px solid #fff8ea;border-radius:10px;overflow:hidden;background:var(--b)}svg{width:100%;height:120px;display:block}</style>
+<script type="module">import{portrait,SIDE}from'../js/art.js';import{CARDS}from'../js/cards.js';
+for(const k in CARDS)for(const s of['red','blue'])document.body.insertAdjacentHTML('beforeend',`<div style="--b:${SIDE[s].bg}">${portrait(k,s)}</div>`)</script>

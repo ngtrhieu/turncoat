@@ -1,0 +1,13 @@
+{
+  "name": "turncoat",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A roguelike deckbuilder where every card has two ends: theirs and yours.",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test tests/engine.test.js",
+    "deploy": "git push origin main:gh-pages",
+    "sim": "node tools/sim.mjs"
+  }
+}
